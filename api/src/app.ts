@@ -6,6 +6,7 @@ import createLocalLogger from '@utils/localLogger'
 import challengesDomain from '@domains/challenges'
 import nutritionDomain from '@domains/nutrition'
 import workoutsDomain from '@domains/workouts'
+import financeDomain from '@domains/finance'
 import configureDocs from '@factories/docs'
 import habitsDomain from '@domains/habits'
 import systemDomain from '@domains/system'
@@ -17,7 +18,7 @@ import type { Application } from 'express'
 
 const logger = createLocalLogger('app')
 
-const domains = [systemDomain, usersDomain, habitsDomain, challengesDomain, googleDomain, workoutsDomain, nutritionDomain]
+const domains = [systemDomain, usersDomain, habitsDomain, challengesDomain, googleDomain, workoutsDomain, nutritionDomain, financeDomain]
 
 const buildApp = (): Application => {
   const app = express()
