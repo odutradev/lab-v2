@@ -9,6 +9,7 @@ export interface FinanceCategory {
   type: FinanceCategoryType
   color: string
   icon: string
+  monthlyBudgetCents?: number
   isArchived: boolean
 }
 
@@ -26,6 +27,7 @@ export interface FinanceCategoryRecord {
   type: FinanceCategoryType
   color: string
   icon: string
+  monthlyBudgetCents?: number
   isArchived: boolean
 }
 
@@ -35,11 +37,13 @@ export interface CreateFinanceCategoryPayload {
   type: FinanceCategoryType
   color: string
   icon: string
+  monthlyBudgetCents?: number
 }
 
 export interface UpdateFinanceCategoryPayload {
   name?: string
   color?: string
   icon?: string
+  monthlyBudgetCents?: number | null
   isArchived?: boolean
 }

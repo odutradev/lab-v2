@@ -26,6 +26,8 @@ export const financeTransactionResponseSchema = registry.register('FinanceTransa
   installmentGroupId: z.string().optional(),
   installmentNumber: z.number().optional(),
   installmentTotal: z.number().optional(),
+  recurrenceId: z.string().optional(),
+  recurrenceMonth: z.string().optional(),
   notes: z.string().optional(),
   createdAt: z.date().optional(),
   updatedAt: z.date().optional()
@@ -60,8 +62,10 @@ export const createFinanceTransactionBodySchema = registry.register('CreateFinan
   creditCardId: z.string().optional(),
   isPaid: z.boolean().default(true),
   installmentTotal: z.number().int().min(1).max(MaxInstallments).default(1),
+  isRecurring: z.boolean().default(false),
   notes: z.string().max(500).optional()
 }).superRefine((body, context) => {
+  if (body.isRecurring && (body.type === 'transfer' || body.installmentTotal > 1)) context.addIssue({ code: 'custom', path: ['isRecurring'], message: 'Conta fixa não pode ser parcelada nem transferência' })
   if (body.type === 'income' && !body.accountId) context.addIssue({ code: 'custom', path: ['accountId'], message: 'Escolha a conta que recebe' })
   if (body.type === 'expense' && Boolean(body.accountId) === Boolean(body.creditCardId)) context.addIssue({ code: 'custom', path: ['accountId'], message: 'Escolha uma conta ou um cartão' })
   if (body.type !== 'transfer') return

@@ -1,4 +1,5 @@
 import * as transactionActions from '@domains/finance/actions/transaction'
+import * as recurrenceActions from '@domains/finance/actions/recurrence'
 import * as creditCardActions from '@domains/finance/actions/creditCard'
 import * as dashboardActions from '@domains/finance/actions/dashboard'
 import * as categoryActions from '@domains/finance/actions/category'
@@ -13,6 +14,7 @@ const financeDomain: DomainModule = {
     categoryActions,
     creditCardActions,
     transactionActions,
+    recurrenceActions,
     dashboardActions
   ],
   envVariables: []

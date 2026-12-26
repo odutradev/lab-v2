@@ -11,6 +11,7 @@ const financeCategorySchema = new Schema<FinanceCategoryDocument>(
     type: { type: String, enum: CategoryTypes, required: true },
     color: { type: String, required: true },
     icon: { type: String, required: true },
+    monthlyBudgetCents: { type: Number, required: false, min: 0 },
     isArchived: { type: Boolean, default: false }
   },
   {

@@ -20,6 +20,8 @@ const financeTransactionSchema = new Schema<FinanceTransactionDocument>(
     installmentGroupId: { type: String, required: false, index: true },
     installmentNumber: { type: Number, required: false },
     installmentTotal: { type: Number, required: false },
+    recurrenceId: { type: Schema.Types.ObjectId, ref: 'FinanceRecurrence', required: false },
+    recurrenceMonth: { type: String, required: false },
     notes: { type: String, required: false }
   },
   {
@@ -31,5 +33,6 @@ const financeTransactionSchema = new Schema<FinanceTransactionDocument>(
 
 financeTransactionSchema.index({ userId: 1, date: -1 })
 financeTransactionSchema.index({ userId: 1, creditCardId: 1, invoiceMonth: 1 })
+financeTransactionSchema.index({ recurrenceId: 1, recurrenceMonth: 1 }, { unique: true, partialFilterExpression: { recurrenceId: { $exists: true } } })
 
 export const FinanceTransactionModel = model<FinanceTransactionDocument>('FinanceTransaction', financeTransactionSchema)

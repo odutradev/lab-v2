@@ -1,7 +1,8 @@
 import { listFinanceTransactionsQuerySchema, listFinanceTransactionsResponseSchema, createFinanceTransactionBodySchema, createFinanceTransactionResponseSchema, updateFinanceTransactionBodySchema, financeTransactionResponseSchema, financeTransactionParamsSchema, removeFinanceTransactionQuerySchema, removeFinanceTransactionResponseSchema } from './schemas'
+import { computeInvoiceMonth, getMonthRange, toMonthKey } from '@domains/finance/utils/month'
 import financeTransactionRepository from '@domains/finance/repositories/financeTransaction'
+import financeRecurrenceRepository from '@domains/finance/repositories/financeRecurrence'
 import { buildPaginatedResponse, getPaginationOptions } from '@factories/pagination'
-import { computeInvoiceMonth, getMonthRange } from '@domains/finance/utils/month'
 import { buildInstallmentPayloads } from '@domains/finance/utils/installments'
 import authMiddlewareWithDocs from '@domains/users/middlewares/auth'
 import resolveReferences from '@domains/finance/utils/references'
@@ -46,6 +47,21 @@ export const createFinanceTransactionAction = defineAction(
     const isCardExpense = payload.type === 'expense' && Boolean(references.creditCard)
     const installmentTotal = payload.type === 'transfer' ? 1 : payload.installmentTotal
 
+    const recurrence = payload.isRecurring && payload.type !== 'transfer'
+      ? await financeRecurrenceRepository.create({
+        userId: ids.userId,
+        type: payload.type,
+        amountCents: payload.amountCents,
+        description: payload.description,
+        categoryId: payload.categoryId,
+        accountId: isCardExpense ? undefined : payload.accountId,
+        creditCardId: isCardExpense ? payload.creditCardId : undefined,
+        dayOfMonth: Number(payload.date.slice(8, 10)),
+        startMonth: toMonthKey(payload.date)
+      })
+      : null
+    const recurrenceFields = recurrence ? { recurrenceId: recurrence.id, recurrenceMonth: recurrence.startMonth } : {}
+
     const created = await financeTransactionRepository.createMany(buildInstallmentPayloads({
       basePayload: {
         userId: ids.userId,
@@ -56,7 +72,8 @@ export const createFinanceTransactionAction = defineAction(
         destinationAccountId: payload.type === 'transfer' ? payload.destinationAccountId : undefined,
         creditCardId: isCardExpense ? payload.creditCardId : undefined,
         isPaid: payload.isPaid,
-        notes: payload.notes
+        notes: payload.notes,
+        ...recurrenceFields
       },
       totalAmountCents: payload.amountCents,
       date: payload.date,
@@ -70,7 +87,7 @@ export const createFinanceTransactionAction = defineAction(
       entity: 'FinanceTransaction',
       entityId: created[0].id,
       summary: 'Transação financeira criada pelo usuário.',
-      details: { type: payload.type, amountCents: payload.amountCents, installmentTotal, transactionIds: created.map((item) => item.id) }
+      details: { type: payload.type, amountCents: payload.amountCents, installmentTotal, recurrenceId: recurrence?.id, transactionIds: created.map((item) => item.id) }
     })
 
     return { data: created }
@@ -235,6 +252,8 @@ export const removeFinanceTransactionAction = defineAction(
     const { scope } = (query || {}) as RemoveFinanceTransactionQuery
     const transaction = await financeTransactionRepository.findByIdAndUser(id, ids.userId)
     if (!transaction) return manageError({ code: 'not_found' })
+
+    if (transaction.recurrenceId && transaction.recurrenceMonth) await financeRecurrenceRepository.addSkippedMonth(transaction.recurrenceId, ids.userId, transaction.recurrenceMonth)
 
     const shouldRemoveFollowing = scope === 'following' && Boolean(transaction.installmentGroupId)
     const removedCount = shouldRemoveFollowing && transaction.installmentGroupId

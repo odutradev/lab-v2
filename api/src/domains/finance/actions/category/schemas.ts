@@ -14,6 +14,7 @@ export const financeCategoryResponseSchema = registry.register('FinanceCategoryR
   type: z.enum(CategoryTypes),
   color: z.string(),
   icon: z.string(),
+  monthlyBudgetCents: z.number().optional(),
   isArchived: z.boolean()
 }))
 
@@ -28,13 +29,15 @@ export const createFinanceCategoryBodySchema = registry.register('CreateFinanceC
   name: z.string().trim().min(1, 'Nome da categoria é obrigatório').max(40),
   type: z.enum(CategoryTypes),
   color: z.string().min(1).max(30),
-  icon: z.string().min(1).max(30)
+  icon: z.string().min(1).max(30),
+  monthlyBudgetCents: z.number().int().min(1).max(1000000000).optional()
 }))
 
 export const updateFinanceCategoryBodySchema = registry.register('UpdateFinanceCategoryBody', z.object({
   name: z.string().trim().min(1).max(40).optional(),
   color: z.string().min(1).max(30).optional(),
   icon: z.string().min(1).max(30).optional(),
+  monthlyBudgetCents: z.number().int().min(1).max(1000000000).nullable().optional(),
   isArchived: z.boolean().optional()
 }))
 

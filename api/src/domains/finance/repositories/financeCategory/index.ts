@@ -10,6 +10,7 @@ const toCategory = (document: FinanceCategoryLean): FinanceCategoryRecord => ({
   type: document.type,
   color: document.color,
   icon: document.icon,
+  monthlyBudgetCents: document.monthlyBudgetCents,
   isArchived: document.isArchived
 })
 
@@ -39,10 +40,16 @@ const financeCategoryRepository = {
   },
 
   update: async (id: string, userId: string, payload: UpdateFinanceCategoryPayload): Promise<FinanceCategoryRecord | null> => {
-    const updateData = { ...payload, ...(payload.name !== undefined && { name: payload.name.trim() }) }
+    const { monthlyBudgetCents, ...rest } = payload
+    const setData = {
+      ...rest,
+      ...(rest.name !== undefined && { name: rest.name.trim() }),
+      ...(typeof monthlyBudgetCents === 'number' && { monthlyBudgetCents })
+    }
+    const updateQuery = monthlyBudgetCents === null ? { $set: setData, $unset: { monthlyBudgetCents: 1 } } : { $set: setData }
     const updated = await FinanceCategoryModel.findOneAndUpdate(
       { _id: toObjectId(id), userId: toObjectId(userId) },
-      updateData,
+      updateQuery,
       { new: true }
     ).lean<FinanceCategoryLean>()
     return updated ? toCategory(updated) : null

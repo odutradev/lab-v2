@@ -21,6 +21,17 @@ export const categoryExpenseSchema = registry.register('CategoryExpense', z.obje
   percentage: z.number()
 }))
 
+export const categoryBudgetSchema = registry.register('CategoryBudget', z.object({
+  categoryId: z.string(),
+  name: z.string(),
+  color: z.string(),
+  icon: z.string(),
+  budgetCents: z.number(),
+  spentCents: z.number(),
+  remainingCents: z.number(),
+  percentage: z.number()
+}))
+
 export const upcomingBillSchema = registry.register('UpcomingBill', z.object({
   kind: z.enum(['transaction', 'invoice']),
   id: z.string(),
@@ -45,5 +56,8 @@ export const financeDashboardResponseSchema = registry.register('FinanceDashboar
   accounts: z.array(financeAccountResponseSchema),
   creditCards: z.array(creditCardResponseSchema),
   expensesByCategory: z.array(categoryExpenseSchema),
+  budgets: z.array(categoryBudgetSchema),
+  budgetTotalCents: z.number(),
+  budgetSpentCents: z.number(),
   upcomingBills: z.array(upcomingBillSchema)
 }))

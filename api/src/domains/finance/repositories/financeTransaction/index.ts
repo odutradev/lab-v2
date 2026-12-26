@@ -8,6 +8,8 @@ const ReferenceFields = ['categoryId', 'accountId', 'destinationAccountId', 'cre
 
 const ClearableFields = ['invoiceMonth', 'notes'] as const
 
+const DuplicateKeyErrorCode = 11000
+
 const toOptionalId = (value?: Types.ObjectId): string | undefined => value?.toString()
 
 const toTransaction = (document: FinanceTransactionLean): FinanceTransactionRecord => ({
@@ -26,6 +28,8 @@ const toTransaction = (document: FinanceTransactionLean): FinanceTransactionReco
   installmentGroupId: document.installmentGroupId,
   installmentNumber: document.installmentNumber,
   installmentTotal: document.installmentTotal,
+  recurrenceId: toOptionalId(document.recurrenceId),
+  recurrenceMonth: document.recurrenceMonth,
   notes: document.notes,
   createdAt: document.createdAt,
   updatedAt: document.updatedAt
@@ -41,7 +45,8 @@ const buildCreateData = (payload: CreateFinanceTransactionPayload) => ({
   categoryId: toOptionalObjectId(payload.categoryId),
   accountId: toOptionalObjectId(payload.accountId),
   destinationAccountId: toOptionalObjectId(payload.destinationAccountId),
-  creditCardId: toOptionalObjectId(payload.creditCardId)
+  creditCardId: toOptionalObjectId(payload.creditCardId),
+  recurrenceId: toOptionalObjectId(payload.recurrenceId)
 })
 
 const buildUpdateQuery = (payload: UpdateFinanceTransactionPayload) => {
@@ -130,6 +135,35 @@ const financeTransactionRepository = {
   delete: async (id: string, userId: string): Promise<boolean> => {
     const result = await FinanceTransactionModel.deleteOne({ _id: toObjectId(id), userId: toObjectId(userId) })
     return result.deletedCount > 0
+  },
+
+  insertRecurrenceOccurrences: async (payloads: CreateFinanceTransactionPayload[]): Promise<number> => {
+    if (payloads.length === 0) return 0
+    return FinanceTransactionModel.insertMany(payloads.map(buildCreateData), { ordered: false })
+      .then((created) => created.length)
+      .catch((error: { code?: number, insertedDocs?: unknown[] }) => {
+        if (error.code !== DuplicateKeyErrorCode) throw error
+        return error.insertedDocs?.length ?? 0
+      })
+  },
+
+  findRecurrenceMonths: async (userId: string, recurrenceIds: string[]): Promise<Array<{ recurrenceId: string, recurrenceMonth: string }>> => {
+    if (recurrenceIds.length === 0) return []
+    const occurrences = await FinanceTransactionModel.find(
+      { userId: toObjectId(userId), recurrenceId: { $in: recurrenceIds.map(toObjectId) } },
+      { recurrenceId: 1, recurrenceMonth: 1 }
+    ).lean<Array<{ recurrenceId: Types.ObjectId, recurrenceMonth: string }>>()
+    return occurrences.map((occurrence) => ({ recurrenceId: occurrence.recurrenceId.toString(), recurrenceMonth: occurrence.recurrenceMonth }))
+  },
+
+  deletePendingRecurrenceOccurrences: async (userId: string, recurrenceId: string, fromMonth: string): Promise<number> => {
+    const result = await FinanceTransactionModel.deleteMany({
+      userId: toObjectId(userId),
+      recurrenceId: toObjectId(recurrenceId),
+      recurrenceMonth: { $gte: fromMonth },
+      $or: [{ isPaid: false }, { creditCardId: { $exists: true } }]
+    })
+    return result.deletedCount
   },
 
   deleteInstallments: async (userId: string, installmentGroupId: string, fromInstallmentNumber: number): Promise<number> => {

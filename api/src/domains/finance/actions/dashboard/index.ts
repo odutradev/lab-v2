@@ -1,9 +1,10 @@
-import { groupExpensesByCategory, buildUpcomingBills, findInvoicesDueInMonth, filterByMonth } from '@domains/finance/utils/dashboard'
+import { groupExpensesByCategory, buildUpcomingBills, findInvoicesDueInMonth, filterByMonth, buildCategoryBudgets } from '@domains/finance/utils/dashboard'
 import { calculateAccountBalance, buildCardWithUsage, sumAmounts } from '@domains/finance/utils/balance'
 import financeTransactionRepository from '@domains/finance/repositories/financeTransaction'
 import { financeDashboardQuerySchema, financeDashboardResponseSchema } from './schemas'
 import ensureDefaultCategories from '@domains/finance/utils/ensureDefaultCategories'
 import financeAccountRepository from '@domains/finance/repositories/financeAccount'
+import ensureRecurringTransactions from '@domains/finance/utils/recurrences'
 import creditCardRepository from '@domains/finance/repositories/creditCard'
 import authMiddlewareWithDocs from '@domains/users/middlewares/auth'
 import { formatDateKey, addDays } from '@utils/date'
@@ -34,12 +35,14 @@ export const getFinanceDashboardAction = defineAction(
     const { month: requestedMonth } = (query || {}) as FinanceDashboardQuery
     const month = requestedMonth || todayKey.slice(0, 7)
 
-    const [accounts, cards, categories, transactions] = await Promise.all([
+    const [accounts, cards, categories] = await Promise.all([
       financeAccountRepository.findAllByUser(ids.userId),
       creditCardRepository.findAllByUser(ids.userId),
-      ensureDefaultCategories(ids.userId),
-      financeTransactionRepository.findAll({ userId: ids.userId })
+      ensureDefaultCategories(ids.userId)
     ])
+
+    await ensureRecurringTransactions(ids.userId, [todayKey.slice(0, 7), month], cards)
+    const transactions = await financeTransactionRepository.findAll({ userId: ids.userId })
 
     const accountsWithBalance = accounts.map((account) => ({ ...account, balanceCents: calculateAccountBalance(account, transactions) }))
     const totalBalanceCents = accountsWithBalance
@@ -55,6 +58,7 @@ export const getFinanceDashboardAction = defineAction(
       .flatMap((card) => findInvoicesDueInMonth(card, month, transactions, todayKey))
       .reduce((total, invoice) => total + invoice.remainingCents, 0)
 
+    const budgets = buildCategoryBudgets(expenses, categories)
     const incomeCents = sumAmounts(incomes)
     const expenseCents = sumAmounts(expenses)
 
@@ -71,6 +75,9 @@ export const getFinanceDashboardAction = defineAction(
       accounts: accountsWithBalance,
       creditCards: cards.map((card) => buildCardWithUsage(card, transactions, todayKey)),
       expensesByCategory: groupExpensesByCategory(expenses, categories),
+      budgets,
+      budgetTotalCents: budgets.reduce((total, budget) => total + budget.budgetCents, 0),
+      budgetSpentCents: budgets.reduce((total, budget) => total + budget.spentCents, 0),
       upcomingBills: buildUpcomingBills(transactions, cards, todayKey, formatDateKey(addDays(today, UpcomingBillsWindowDays)))
     }
   }

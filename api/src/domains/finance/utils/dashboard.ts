@@ -1,9 +1,9 @@
 import { computeInvoiceMonth, getMonthRange, shiftMonthKey } from '@domains/finance/utils/month'
 import { buildInvoiceSummary, sumAmounts } from '@domains/finance/utils/balance'
 
+import type { CategoryExpense, CategoryBudget, UpcomingBill } from '@domains/finance/actions/dashboard/types'
 import type { FinanceTransactionRecord } from '@domains/finance/repositories/financeTransaction/types'
 import type { FinanceCategoryRecord } from '@domains/finance/repositories/financeCategory/types'
-import type { CategoryExpense, UpcomingBill } from '@domains/finance/actions/dashboard/types'
 import type { CreditCardRecord } from '@domains/finance/repositories/creditCard/types'
 import type { InvoiceSummary } from '@domains/finance/utils/types'
 
@@ -80,4 +80,24 @@ export const buildUpcomingBills = (transactions: FinanceTransactionRecord[], car
   return [...pendingTransactions, ...pendingInvoices]
     .sort((first, second) => first.dueDate.localeCompare(second.dueDate))
     .slice(0, MaxUpcomingBills)
+}
+
+export const buildCategoryBudgets = (expenses: FinanceTransactionRecord[], categories: FinanceCategoryRecord[]): CategoryBudget[] => {
+  return categories
+    .filter((category) => category.type === 'expense' && !category.isArchived && (category.monthlyBudgetCents ?? 0) > 0)
+    .map((category) => {
+      const budgetCents = category.monthlyBudgetCents ?? 0
+      const spentCents = sumAmounts(expenses.filter((expense) => expense.categoryId === category.id))
+      return {
+        categoryId: category.id,
+        name: category.name,
+        color: category.color,
+        icon: category.icon,
+        budgetCents,
+        spentCents,
+        remainingCents: budgetCents - spentCents,
+        percentage: Math.round((spentCents / budgetCents) * 1000) / 10
+      }
+    })
+    .sort((first, second) => second.percentage - first.percentage)
 }

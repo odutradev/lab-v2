@@ -18,6 +18,8 @@ export interface FinanceTransaction {
   installmentGroupId?: string
   installmentNumber?: number
   installmentTotal?: number
+  recurrenceId?: Types.ObjectId
+  recurrenceMonth?: string
   notes?: string
 }
 
@@ -44,6 +46,8 @@ export interface FinanceTransactionRecord {
   installmentGroupId?: string
   installmentNumber?: number
   installmentTotal?: number
+  recurrenceId?: string
+  recurrenceMonth?: string
   notes?: string
   createdAt?: Date
   updatedAt?: Date
@@ -64,6 +68,8 @@ export interface CreateFinanceTransactionPayload {
   installmentGroupId?: string
   installmentNumber?: number
   installmentTotal?: number
+  recurrenceId?: string
+  recurrenceMonth?: string
   notes?: string
 }
 
