@@ -1,5 +1,5 @@
 import { Group, Box, Text, Avatar, ThemeIcon, Container, Menu, UnstyledButton } from "@mantine/core";
-import { TbLogout, TbStack2, TbUser, TbChevronDown, TbChecklist, TbBarbell, TbSalad } from "react-icons/tb";
+import { TbLogout, TbStack2, TbUser, TbChevronDown, TbChecklist, TbBarbell, TbSalad, TbWallet } from "react-icons/tb";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import useAuthStore from "@stores/auth";
@@ -21,7 +21,8 @@ import {
 const navItems = [
   { path: "/", label: "Hábitos", icon: TbChecklist },
   { path: "/workouts", label: "Treinos", icon: TbBarbell },
-  { path: "/nutrition", label: "Dieta", icon: TbSalad }
+  { path: "/nutrition", label: "Dieta", icon: TbSalad },
+  { path: "/finance", label: "Finanças", icon: TbWallet }
 ];
 
 export const Navbar = () => {
