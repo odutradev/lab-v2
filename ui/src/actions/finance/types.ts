@@ -24,6 +24,7 @@ export interface FinanceCategory {
   type: FinanceCategoryType;
   color: string;
   icon: string;
+  monthlyBudgetCents?: number;
   isArchived: boolean;
 }
 
@@ -68,6 +69,8 @@ export interface FinanceTransaction {
   installmentGroupId?: string;
   installmentNumber?: number;
   installmentTotal?: number;
+  recurrenceId?: string;
+  recurrenceMonth?: string;
   notes?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -80,6 +83,60 @@ export interface CategoryExpense {
   icon: string;
   amountCents: number;
   percentage: number;
+}
+
+export interface CategoryBudget {
+  categoryId: string;
+  name: string;
+  color: string;
+  icon: string;
+  budgetCents: number;
+  spentCents: number;
+  remainingCents: number;
+  percentage: number;
+}
+
+export interface FinanceRecurrence {
+  id: string;
+  userId: string;
+  type: "income" | "expense";
+  amountCents: number;
+  description: string;
+  categoryId?: string;
+  accountId?: string;
+  creditCardId?: string;
+  dayOfMonth: number;
+  startMonth: string;
+  endMonth?: string;
+  skippedMonths: string[];
+  isActive: boolean;
+}
+
+export interface UpdateFinanceRecurrencePayload {
+  amountCents?: number;
+  description?: string;
+  categoryId?: string;
+  accountId?: string | null;
+  creditCardId?: string | null;
+  dayOfMonth?: number;
+  endMonth?: string | null;
+  isActive?: boolean;
+}
+
+export interface CreateFinanceCategoryPayload {
+  name: string;
+  type: FinanceCategoryType;
+  color: string;
+  icon: string;
+  monthlyBudgetCents?: number;
+}
+
+export interface UpdateFinanceCategoryPayload {
+  name?: string;
+  color?: string;
+  icon?: string;
+  monthlyBudgetCents?: number | null;
+  isArchived?: boolean;
 }
 
 export interface UpcomingBill {
@@ -106,6 +163,9 @@ export interface FinanceDashboard {
   accounts: FinanceAccount[];
   creditCards: CreditCard[];
   expensesByCategory: CategoryExpense[];
+  budgets: CategoryBudget[];
+  budgetTotalCents: number;
+  budgetSpentCents: number;
   upcomingBills: UpcomingBill[];
 }
 
@@ -151,6 +211,7 @@ export interface CreateFinanceTransactionPayload {
   creditCardId?: string;
   isPaid: boolean;
   installmentTotal: number;
+  isRecurring: boolean;
   notes?: string;
 }
 

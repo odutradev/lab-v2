@@ -22,6 +22,9 @@ export const useFinanceStore = create<FinanceState>()(
       accountFormTarget: null,
       cardFormTarget: null,
       payInvoiceTarget: null,
+      recurrences: [],
+      recurrenceFormTarget: null,
+      isCategoriesModalOpen: false,
 
       setMonth: (month) => set({ month }),
       setDashboard: (dashboard) => set({ dashboard }),
@@ -35,7 +38,10 @@ export const useFinanceStore = create<FinanceState>()(
       setTransactionDraft: (transactionDraft) => set({ transactionDraft }),
       setAccountFormTarget: (accountFormTarget) => set({ accountFormTarget }),
       setCardFormTarget: (cardFormTarget) => set({ cardFormTarget }),
-      setPayInvoiceTarget: (payInvoiceTarget) => set({ payInvoiceTarget })
+      setPayInvoiceTarget: (payInvoiceTarget) => set({ payInvoiceTarget }),
+      setRecurrences: (recurrences) => set({ recurrences }),
+      setRecurrenceFormTarget: (recurrenceFormTarget) => set({ recurrenceFormTarget }),
+      setIsCategoriesModalOpen: (isCategoriesModalOpen) => set({ isCategoriesModalOpen })
     }),
     {
       name: "finance-preferences",

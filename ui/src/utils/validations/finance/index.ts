@@ -13,6 +13,7 @@ export const transactionFormSchema = z
     destinationAccountId: z.string().optional(),
     isPaid: z.boolean(),
     installmentTotal: z.number().int().min(1).max(72, "Máximo de 72 parcelas"),
+    isRecurring: z.boolean().optional(),
     notes: z.string().max(500).optional()
   })
   .superRefine((values, context) => {

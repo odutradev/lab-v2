@@ -18,7 +18,11 @@ import type {
   PayInvoicePayload,
   RemoveResponse,
   RemoveTransactionResponse,
-  RemoveTransactionScope
+  RemoveTransactionScope,
+  FinanceRecurrence,
+  UpdateFinanceRecurrencePayload,
+  CreateFinanceCategoryPayload,
+  UpdateFinanceCategoryPayload
 } from "@actions/finance/types";
 import type { PaginatedResponse } from "@utils/types/api";
 
@@ -53,6 +57,39 @@ export const removeFinanceAccountAction = async (id: string): Promise<RemoveResp
 export const listFinanceCategoriesAction = async (): Promise<FinanceCategory[]> => {
   const response = await api.get<PaginatedResponse<FinanceCategory>>("/finance/categories/list");
   return response.data.data;
+};
+
+export const createFinanceCategoryAction = async (payload: CreateFinanceCategoryPayload): Promise<FinanceCategory> => {
+  const response = await api.post<FinanceCategory>("/finance/categories/create", payload);
+  return response.data;
+};
+
+export const updateFinanceCategoryAction = async (
+  id: string,
+  payload: UpdateFinanceCategoryPayload
+): Promise<FinanceCategory> => {
+  const response = await api.patch<FinanceCategory>(`/finance/categories/${id}/update`, payload);
+  return response.data;
+};
+
+export const listFinanceRecurrencesAction = async (): Promise<FinanceRecurrence[]> => {
+  const response = await api.get<PaginatedResponse<FinanceRecurrence>>("/finance/recurrences/list");
+  return response.data.data;
+};
+
+export const updateFinanceRecurrenceAction = async (
+  id: string,
+  payload: UpdateFinanceRecurrencePayload
+): Promise<FinanceRecurrence> => {
+  const response = await api.patch<FinanceRecurrence>(`/finance/recurrences/${id}/update`, payload);
+  return response.data;
+};
+
+export const removeFinanceRecurrenceAction = async (
+  id: string
+): Promise<{ id: string; removedOccurrences: number }> => {
+  const response = await api.delete<{ id: string; removedOccurrences: number }>(`/finance/recurrences/${id}/remove`);
+  return response.data;
 };
 
 export const listCreditCardsAction = async (): Promise<CreditCard[]> => {

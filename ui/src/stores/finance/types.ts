@@ -4,6 +4,7 @@ import type {
   FinanceAccount,
   FinanceCategory,
   FinanceDashboard,
+  FinanceRecurrence,
   FinanceTransaction
 } from "@actions/finance/types";
 
@@ -43,6 +44,9 @@ export interface FinanceState {
   accountFormTarget: FinanceAccount | "new" | null;
   cardFormTarget: CreditCard | "new" | null;
   payInvoiceTarget: PayInvoiceTarget | null;
+  recurrences: FinanceRecurrence[];
+  recurrenceFormTarget: FinanceRecurrence | null;
+  isCategoriesModalOpen: boolean;
   setMonth: (month: string) => void;
   setDashboard: (dashboard: FinanceDashboard) => void;
   setCategories: (categories: FinanceCategory[]) => void;
@@ -56,4 +60,7 @@ export interface FinanceState {
   setAccountFormTarget: (target: FinanceAccount | "new" | null) => void;
   setCardFormTarget: (target: CreditCard | "new" | null) => void;
   setPayInvoiceTarget: (target: PayInvoiceTarget | null) => void;
+  setRecurrences: (recurrences: FinanceRecurrence[]) => void;
+  setRecurrenceFormTarget: (target: FinanceRecurrence | null) => void;
+  setIsCategoriesModalOpen: (isOpen: boolean) => void;
 }
