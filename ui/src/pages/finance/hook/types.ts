@@ -12,7 +12,11 @@ import type {
   PayInvoicePayload,
   RemoveTransactionScope,
   UpcomingBill,
-  UpdateFinanceTransactionPayload
+  UpdateFinanceTransactionPayload,
+  FinanceRecurrence,
+  UpdateFinanceRecurrencePayload,
+  CreateFinanceCategoryPayload,
+  UpdateFinanceCategoryPayload
 } from "@actions/finance/types";
 import type {
   PayInvoiceTarget,
@@ -73,4 +77,17 @@ export interface UseFinancePageReturn {
   openPayInvoice: (target: PayInvoiceTarget) => void;
   closePayInvoice: () => void;
   handlePayInvoice: (payload: PayInvoicePayload) => Promise<boolean>;
+  recurrences: FinanceRecurrence[];
+  recurrenceFormTarget: FinanceRecurrence | null;
+  isCategoriesModalOpen: boolean;
+  openRecurrenceForm: (recurrence: FinanceRecurrence) => void;
+  closeRecurrenceForm: () => void;
+  handleUpdateRecurrence: (id: string, payload: UpdateFinanceRecurrencePayload) => Promise<boolean>;
+  handleRemoveRecurrence: (recurrence: FinanceRecurrence) => Promise<boolean>;
+  openCategoriesModal: () => void;
+  closeCategoriesModal: () => void;
+  handleSaveCategory: (
+    categoryId: string | null,
+    payload: CreateFinanceCategoryPayload | UpdateFinanceCategoryPayload
+  ) => Promise<boolean>;
 }

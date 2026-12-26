@@ -12,6 +12,10 @@ import TransactionFormModal from "./subcomponents/transactionFormModal";
 import AccountFormModal from "./subcomponents/accountFormModal";
 import CreditCardFormModal from "./subcomponents/creditCardFormModal";
 import PayInvoiceModal from "./subcomponents/payInvoiceModal";
+import RecurrencesCard from "./subcomponents/recurrencesCard";
+import BudgetCard from "./subcomponents/budgetCard";
+import RecurrenceFormModal from "./subcomponents/recurrenceFormModal";
+import CategoriesModal from "./subcomponents/categoriesModal";
 import QuickAddButton from "./subcomponents/quickAddButton";
 import FinanceSkeleton from "./skeleton";
 import { containerStyle } from "./styles";
@@ -39,7 +43,9 @@ export const FinancePage = () => {
             <Stack gap="lg">
               <UpcomingBills />
               <AccountsCard />
+              <BudgetCard />
               <CreditCardsCard />
+              <RecurrencesCard />
               <CategoryBreakdown />
             </Stack>
           </Grid.Col>
@@ -50,6 +56,8 @@ export const FinancePage = () => {
       <AccountFormModal />
       <CreditCardFormModal />
       <PayInvoiceModal />
+      <RecurrenceFormModal />
+      <CategoriesModal />
     </Box>
   );
 };

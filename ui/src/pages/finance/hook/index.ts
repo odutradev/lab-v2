@@ -14,7 +14,12 @@ import {
   createCreditCardAction,
   updateCreditCardAction,
   removeCreditCardAction,
-  payInvoiceAction
+  payInvoiceAction,
+  createFinanceCategoryAction,
+  updateFinanceCategoryAction,
+  listFinanceRecurrencesAction,
+  updateFinanceRecurrenceAction,
+  removeFinanceRecurrenceAction
 } from "@actions/finance";
 import useFinanceStore from "@stores/finance";
 import useAction from "@hooks/useAction";
@@ -38,7 +43,11 @@ import type {
   PayInvoicePayload,
   RemoveTransactionScope,
   UpcomingBill,
-  UpdateFinanceTransactionPayload
+  UpdateFinanceTransactionPayload,
+  FinanceRecurrence,
+  UpdateFinanceRecurrencePayload,
+  CreateFinanceCategoryPayload,
+  UpdateFinanceCategoryPayload
 } from "@actions/finance/types";
 import type { PayInvoiceTarget, TransactionPreset } from "@stores/finance/types";
 import type { UseFinancePageReturn } from "./types";
@@ -95,15 +104,18 @@ export const useFinancePage = (): UseFinancePageReturn => {
   );
 
   const refreshMonth = useCallback(async (month: string) => {
-    const [dashboard, transactions] = await Promise.all([
-      getFinanceDashboardAction(month),
-      fetchMonthTransactions(month)
+    // O painel gera os lançamentos das contas fixas do mês, então a lista vem depois dele.
+    const dashboard = await getFinanceDashboardAction(month);
+    const [transactions, recurrences] = await Promise.all([
+      fetchMonthTransactions(month),
+      listFinanceRecurrencesAction()
     ]);
     const state = useFinanceStore.getState();
     // Ignora respostas de um mês que o usuário já deixou para trás.
     if (state.month !== month) return;
     state.setDashboard(dashboard);
     state.setTransactions(transactions, transactions.length);
+    state.setRecurrences(recurrences);
   }, []);
 
   const refreshCurrent = useCallback(() => refreshMonth(useFinanceStore.getState().month), [refreshMonth]);
@@ -376,6 +388,82 @@ export const useFinancePage = (): UseFinancePageReturn => {
     [runAction, store, refreshCurrent]
   );
 
+  const openRecurrenceForm = useCallback(
+    (recurrence: FinanceRecurrence) => store.setRecurrenceFormTarget(recurrence),
+    [store]
+  );
+  const closeRecurrenceForm = useCallback(() => store.setRecurrenceFormTarget(null), [store]);
+
+  const handleUpdateRecurrence = useCallback(
+    async (id: string, payload: UpdateFinanceRecurrencePayload) => {
+      const updated = await runAction({
+        action: () => updateFinanceRecurrenceAction(id, payload),
+        toastMessages: {
+          success: "Conta fixa atualizada. Vale deste mês em diante.",
+          error: "Não foi possível atualizar a conta fixa.",
+          errorTitle,
+          preferApiErrorMessage: true
+        },
+        callback: () => {
+          store.setRecurrenceFormTarget(null);
+          void refreshCurrent();
+        }
+      });
+      return Boolean(updated);
+    },
+    [runAction, store, refreshCurrent]
+  );
+
+  const handleRemoveRecurrence = useCallback(
+    async (recurrence: FinanceRecurrence) => {
+      const removed = await runAction({
+        action: () => removeFinanceRecurrenceAction(recurrence.id),
+        toastMessages: {
+          success: "Não vai mais repetir. Os lançamentos até este mês foram mantidos.",
+          successType: "info",
+          error: "Não foi possível parar a conta fixa.",
+          errorTitle
+        },
+        callback: () => {
+          store.setRecurrenceFormTarget(null);
+          void refreshCurrent();
+        }
+      });
+      return Boolean(removed);
+    },
+    [runAction, store, refreshCurrent]
+  );
+
+  const openCategoriesModal = useCallback(() => store.setIsCategoriesModalOpen(true), [store]);
+  const closeCategoriesModal = useCallback(() => store.setIsCategoriesModalOpen(false), [store]);
+
+  const handleSaveCategory = useCallback(
+    async (categoryId: string | null, payload: CreateFinanceCategoryPayload | UpdateFinanceCategoryPayload) => {
+      const saved = await runAction({
+        action: () =>
+          categoryId
+            ? updateFinanceCategoryAction(categoryId, payload)
+            : createFinanceCategoryAction(payload as CreateFinanceCategoryPayload),
+        toastMessages: {
+          success: categoryId ? "Categoria atualizada." : "Categoria criada.",
+          error: "Não foi possível salvar a categoria.",
+          errorTitle,
+          preferApiErrorMessage: true
+        },
+        callback: (category) => {
+          const { categories, setCategories } = useFinanceStore.getState();
+          const exists = categories.some((item) => item.id === category.id);
+          setCategories(
+            exists ? categories.map((item) => (item.id === category.id ? category : item)) : [...categories, category]
+          );
+          void refreshCurrent();
+        }
+      });
+      return Boolean(saved);
+    },
+    [runAction, refreshCurrent]
+  );
+
   return {
     month: store.month,
     dashboard: store.dashboard,
@@ -422,7 +510,17 @@ export const useFinancePage = (): UseFinancePageReturn => {
     handleRemoveCard,
     openPayInvoice,
     closePayInvoice,
-    handlePayInvoice
+    handlePayInvoice,
+    recurrences: store.recurrences,
+    recurrenceFormTarget: store.recurrenceFormTarget,
+    isCategoriesModalOpen: store.isCategoriesModalOpen,
+    openRecurrenceForm,
+    closeRecurrenceForm,
+    handleUpdateRecurrence,
+    handleRemoveRecurrence,
+    openCategoriesModal,
+    closeCategoriesModal,
+    handleSaveCategory
   };
 };
 

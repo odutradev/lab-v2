@@ -58,7 +58,9 @@ export const TransactionFormModal = () => {
     handleCreateTransaction,
     handleUpdateTransaction,
     handleRemoveTransaction,
-    openTransactionForm
+    openTransactionForm,
+    recurrences,
+    openRecurrenceForm
   } = useFinancePage();
   const [values, setValues] = useState<TransactionFormValues>({
     type: "expense",
@@ -76,6 +78,8 @@ export const TransactionFormModal = () => {
   const isTransfer = values.type === "transfer";
   const isCardSource = values.paymentSource?.startsWith("card:") ?? false;
   const todayKey = getTodayDateString();
+  const isRecurring = !isTransfer && Boolean(values.isRecurring);
+  const editingRecurrence = recurrences.find((recurrence) => recurrence.id === editingTransaction?.recurrenceId);
 
   useEffect(() => {
     if (!transactionDraft) return;
@@ -179,7 +183,8 @@ export const TransactionFormModal = () => {
       creditCardId: source.creditCardId,
       destinationAccountId: isTransfer ? values.destinationAccountId : undefined,
       isPaid: source.creditCardId || isTransfer ? true : values.isPaid,
-      installmentTotal: isTransfer ? 1 : values.installmentTotal,
+      installmentTotal: isTransfer || isRecurring ? 1 : values.installmentTotal,
+      isRecurring,
       notes: values.notes?.trim() || undefined
     });
     setIsSaving(false);
@@ -308,7 +313,38 @@ export const TransactionFormModal = () => {
           </Group>
         </Stack>
 
-        {!isEditing && values.type === "expense" && (
+        {!isEditing && !isTransfer && (
+          <Switch
+            label="Repetir todo mês"
+            description={
+              isRecurring
+                ? `Conta fixa: lança sozinha todo dia ${Number(values.date.slice(8, 10)) || "-"}`
+                : "Para aluguel, assinaturas, salário"
+            }
+            checked={isRecurring}
+            onChange={(event) => updateValue("isRecurring", event.currentTarget.checked)}
+          />
+        )}
+
+        {editingRecurrence && (
+          <Group justify="space-between" gap="sm" wrap="nowrap">
+            <Text size="xs" c={tokens.textMuted}>
+              Conta fixa. Mudanças aqui valem só para este mês.
+            </Text>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                closeTransactionForm();
+                openRecurrenceForm(editingRecurrence);
+              }}
+            >
+              Editar conta fixa
+            </Button>
+          </Group>
+        )}
+
+        {!isEditing && values.type === "expense" && !isRecurring && (
           <Stack gap={4}>
             <NumberInput
               label="Parcelas"

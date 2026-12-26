@@ -1,6 +1,7 @@
 import { Group, Progress, Stack, Text } from "@mantine/core";
 
 import Card from "@components/card";
+import Button from "@components/button";
 import SectionHeader from "@components/sectionHeader";
 import { tokens } from "@styles/theme";
 
@@ -11,7 +12,7 @@ import { moneyStyle } from "../../styles";
 const maxVisibleCategories = 6;
 
 export const CategoryBreakdown = () => {
-  const { dashboard, money } = useFinancePage();
+  const { dashboard, money, openCategoriesModal } = useFinancePage();
   const items = dashboard?.expensesByCategory || [];
   const visibleItems = items.slice(0, maxVisibleCategories);
   const hiddenCount = items.length - visibleItems.length;
@@ -19,7 +20,15 @@ export const CategoryBreakdown = () => {
   return (
     <Card>
       <Stack gap="sm">
-        <SectionHeader title="Gastos por categoria" description="Inclui compras no cartão pela data da compra" />
+        <SectionHeader
+          title="Gastos por categoria"
+          description="Inclui compras no cartão pela data da compra"
+          actions={
+            <Button size="sm" variant="ghost" onClick={openCategoriesModal}>
+              Categorias
+            </Button>
+          }
+        />
 
         {items.length === 0 && (
           <Text size="sm" c={tokens.textSecondary}>
