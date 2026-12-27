@@ -14,5 +14,7 @@ export const ResponseErrors = {
   invalid_token: { message: 'Token inválido ou expirado', statusCode: 401 },
   invalid_verification_code: { message: 'Código de verificação inválido ou expirado', statusCode: 400 },
   account_not_ready: { message: 'A conta não atende aos requisitos mínimos para esta ação', statusCode: 403 },
+  invalid_mcp_key: { message: 'Chave de MCP inválida, pausada ou expirada', statusCode: 401 },
+  mcp_key_limit_reached: { message: 'Limite de chaves de MCP atingido', statusCode: 409 },
   too_many_requests: { message: 'Muitas requisições. Tente novamente mais tarde', statusCode: 429 }
 } as const

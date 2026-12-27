@@ -1,5 +1,6 @@
 import rateLimit from 'express-rate-limit'
 
+import { isInternalRequest } from '@config/internalRequest'
 import { defaultRateLimitConfig } from '@config/rateLimit'
 import sendError from '@factories/errors'
 
@@ -16,7 +17,7 @@ export const createRateLimiter = (options: CreateRateLimiterOptions = {}): Reque
     standardHeaders: true,
     legacyHeaders: false,
     validate: false,
-    skip: (req: Request): boolean => req.method === 'OPTIONS',
+    skip: (req: Request): boolean => req.method === 'OPTIONS' || isInternalRequest(req),
     keyGenerator: (req: Request): string => {
       if (options.keyGenerator) {
         return options.keyGenerator(req)

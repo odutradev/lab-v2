@@ -1,5 +1,6 @@
 import { createRateLimiter } from '@middlewares/rateLimit'
 import manageRequest from '@middlewares/manageRequest'
+import { registerActionMetadata } from './catalog'
 import { registerOpenApiAction } from './openapi'
 
 import type { ManageRequestSchema, ServiceFunction } from '@middlewares/manageRequest/types'
@@ -10,6 +11,7 @@ const defineAction = <T extends ManageRequestSchema = ManageRequestSchema>(
   service: ServiceFunction<T>
 ): ActionDefinition => {
   registerOpenApiAction(metadata)
+  registerActionMetadata(metadata)
 
   const handler = manageRequest(service, metadata.schema)
   const actionMiddlewares = metadata.middlewares ? [...metadata.middlewares] : []

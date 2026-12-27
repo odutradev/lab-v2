@@ -13,12 +13,13 @@ import systemDomain from '@domains/system'
 import googleDomain from '@domains/google'
 import configureCors from '@config/cors'
 import usersDomain from '@domains/users'
+import mcpDomain from '@domains/mcp'
 
 import type { Application } from 'express'
 
 const logger = createLocalLogger('app')
 
-const domains = [systemDomain, usersDomain, habitsDomain, challengesDomain, googleDomain, workoutsDomain, nutritionDomain, financeDomain]
+const domains = [systemDomain, usersDomain, habitsDomain, challengesDomain, googleDomain, workoutsDomain, nutritionDomain, financeDomain, mcpDomain]
 
 const buildApp = (): Application => {
   const app = express()
