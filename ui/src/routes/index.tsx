@@ -11,6 +11,7 @@ import profileMetadata from "@pages/profile/metadata";
 import workoutsMetadata from "@pages/workouts/metadata";
 import nutritionMetadata from "@pages/nutrition/metadata";
 import financeMetadata from "@pages/finance/metadata";
+import integrationsMetadata from "@pages/integrations/metadata";
 import homeMetadata from "@pages/home/metadata";
 import authMetadata from "@pages/auth/metadata";
 
@@ -21,6 +22,7 @@ const ProfilePage = lazy(() => import("@pages/profile"));
 const WorkoutsPage = lazy(() => import("@pages/workouts"));
 const NutritionPage = lazy(() => import("@pages/nutrition"));
 const FinancePage = lazy(() => import("@pages/finance"));
+const IntegrationsPage = lazy(() => import("@pages/integrations"));
 const AuthPage = lazy(() => import("@pages/auth"));
 const ResetPasswordPage = lazy(() => import("@pages/resetPassword"));
 const PrivacyPolicyPage = lazy(() => import("@pages/privacyPolicy"));
@@ -32,6 +34,7 @@ const routes: RouteItem[] = [
   { path: "/workouts", component: WorkoutsPage, metadata: workoutsMetadata },
   { path: "/nutrition", component: NutritionPage, metadata: nutritionMetadata },
   { path: "/finance", component: FinancePage, metadata: financeMetadata },
+  { path: "/integrations", component: IntegrationsPage, metadata: integrationsMetadata },
   { path: "/auth", component: AuthPage, metadata: authMetadata },
   { path: "/reset-password", component: ResetPasswordPage, metadata: resetPasswordMetadata },
   { path: "/privacy", component: PrivacyPolicyPage, metadata: privacyPolicyMetadata },

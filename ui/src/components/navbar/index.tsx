@@ -1,5 +1,15 @@
 import { Group, Box, Text, Avatar, ThemeIcon, Container, Menu, UnstyledButton } from "@mantine/core";
-import { TbLogout, TbStack2, TbUser, TbChevronDown, TbChecklist, TbBarbell, TbSalad, TbWallet } from "react-icons/tb";
+import {
+  TbLogout,
+  TbStack2,
+  TbUser,
+  TbChevronDown,
+  TbChecklist,
+  TbBarbell,
+  TbSalad,
+  TbWallet,
+  TbPlugConnected
+} from "react-icons/tb";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import useAuthStore from "@stores/auth";
@@ -89,6 +99,9 @@ export const Navbar = () => {
                 <Menu.Label>{isAdmin ? "Administrador" : "Minha conta"}</Menu.Label>
                 <Menu.Item leftSection={<TbUser size={16} />} onClick={() => navigate("/profile")}>
                   Perfil
+                </Menu.Item>
+                <Menu.Item leftSection={<TbPlugConnected size={16} />} onClick={() => navigate("/integrations")}>
+                  Integração com IA
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item color="red" leftSection={<TbLogout size={16} />} onClick={logout}>
